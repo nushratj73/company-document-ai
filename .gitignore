@@ -8,3 +8,17 @@ __pycache__/
 .coverage
 htmlcov/
 .vscode/
+# Private uploaded company documents
+private_storage/
+
+# Frontend dependencies and build files
+node_modules/
+dist/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Operating system files
+.DS_Store
+Thumbs.db

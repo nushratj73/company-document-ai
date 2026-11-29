@@ -41,26 +41,24 @@ def verify_password(
     )
 
 # Create a JWT access token for an authenticated employee
-def create_access_token(user_id: int) -> str:
-    # Calculate when the token should expire
+def create_access_token(user_id: int, token_version: int) -> str:
     expire = datetime.now(timezone.utc) + timedelta(
         minutes=ACCESS_TOKEN_EXPIRE_MINUTES
     )
 
-    # Prepare the information stored inside the token
     payload = {
         "sub": str(user_id),
         "exp": expire,
+        "ver": token_version,
     }
 
-    # Sign the token using our secret key
     token = jwt.encode(
         payload,
         JWT_SECRET_KEY,
-        algorithm=JWT_ALGORITHM
+        algorithm=JWT_ALGORITHM,
     )
 
-    return token 
+    return token
 # Verify a JWT access token and return its payload
 def verify_access_token(token: str) -> dict:
     try:

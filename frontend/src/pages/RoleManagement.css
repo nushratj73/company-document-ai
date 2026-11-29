@@ -1,0 +1,531 @@
+
+/* =====================================
+   ROLE MANAGEMENT - PAGE LAYOUT
+===================================== */
+
+.users-page {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.users-container {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Top Toolbar */
+
+.role-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  margin-bottom: 26px;
+}
+
+.role-top-row .users-summary {
+  margin: 0;
+}
+
+.role-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.role-toolbar button {
+  min-height: 42px;
+  padding: 0 20px;
+  border: 1px solid var(--color-primary);
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.role-toolbar button:hover {
+  background: var(--color-primary-hover);
+}
+
+/* =====================================
+   ROLE TABLE
+===================================== */
+
+.users-page .users-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+.users-page .users-table {
+  width: 100%;
+  min-width: 950px;
+  table-layout: auto;
+  border-collapse: collapse;
+}
+
+/* Dynamic Column Width */
+
+.users-page .users-table th,
+.users-page .users-table td {
+  width: auto;
+}
+
+.users-page .users-table th:first-child,
+.users-page .users-table td:first-child {
+  width: 1%;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.users-page .users-table th:last-child,
+.users-page .users-table td:last-child {
+  width: 1%;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.users-page .users-table th:nth-child(1),
+.users-page .users-table td:nth-child(1) {
+  width: 7%;
+  text-align: center;
+}
+
+.users-page .users-table th:nth-child(2),
+.users-page .users-table td:nth-child(2) {
+  width: 15%;
+}
+
+.users-page .users-table th:nth-child(3),
+.users-page .users-table td:nth-child(3) {
+  width: 20%;
+}
+
+.users-page .users-table th:nth-child(4),
+.users-page .users-table td:nth-child(4) {
+  width: 40%;
+}
+
+.users-page .users-table th:nth-child(5),
+.users-page .users-table td:nth-child(5) {
+  width: 18%;
+  text-align: center;
+}
+
+/* Table Header */
+
+.users-page .users-table th {
+  padding: 16px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* Table Cells */
+
+.users-page .users-table td {
+  padding: 15px 16px;
+  vertical-align: middle;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.users-page .users-table td.user-name {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+/* Description */
+
+.users-page .users-table td:nth-child(3) {
+  color: var(--color-text-secondary);
+}
+
+/* Permission Column */
+
+.users-page .users-table td.role-permissions-cell {
+  padding-right: 20px;
+}
+.role-permissions-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+  row-gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.role-permissions-list span {
+  display: block;
+  min-width: 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.no-permissions {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+/* Action Buttons */
+
+.users-page .users-table td:nth-child(5) {
+  white-space: nowrap;
+}
+
+.users-page .users-table td:nth-child(5) button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 60px;
+  height: 34px;
+  margin: 3px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+/* Edit */
+
+.users-page .users-table td:nth-child(5) button:first-child {
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.users-page .users-table td:nth-child(5) button:first-child:hover {
+  background: var(--color-surface-hover);
+}
+
+/* Delete */
+
+.users-page .users-table td:nth-child(5) button:last-child {
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #f87171;
+}
+
+.users-page .users-table td:nth-child(5) button:last-child:hover {
+  background: rgba(239, 68, 68, 0.16);
+}
+
+/* Row Hover */
+
+.users-page .users-table tbody tr:hover {
+  background: var(--color-surface-hover);
+}
+
+/* =====================================
+   ROLE MODAL
+===================================== */
+
+.role-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  box-sizing: border-box;
+}
+
+.users-page .role-create-modal {
+  width: 100%;
+  max-width: 650px;
+  max-height: 90vh;
+  margin: 0;
+  padding: 28px;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  box-sizing: border-box;
+}
+
+/* Modal Header */
+
+.role-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.users-page .role-modal-header h2 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 21px;
+  font-weight: 700;
+}
+
+/* Close Button */
+
+.role-modal-close {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.role-modal-close:hover {
+  background: var(--color-surface-hover);
+}
+
+/* Modal Form */
+
+.users-page .role-create-modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.users-page .role-create-modal .role-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.users-page .role-create-modal .role-form-group label {
+  color: var(--color-text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.users-page .role-create-modal .role-form-group input {
+  width: 100%;
+  min-height: 43px;
+  padding: 0 13px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  font-size: 13px;
+  outline: none;
+}
+
+.users-page .role-create-modal .role-form-group input:focus {
+  border-color: var(--color-border-focus);
+}
+
+/* Modal Actions */
+
+.role-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.users-page .role-create-modal .role-modal-actions button {
+  min-height: 41px;
+  padding: 0 20px;
+  margin: 0;
+  border: 1px solid var(--color-primary);
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.users-page .role-create-modal .role-modal-actions button:hover {
+  background: var(--color-primary-hover);
+}
+
+.users-page .role-create-modal .role-modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.users-page .role-create-modal .role-modal-actions .role-modal-cancel {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border);
+  color: var(--color-text-primary);
+}
+
+/* =====================================
+   ROLE PERMISSION SELECTION
+===================================== */
+
+.role-permissions-section {
+  width: 100%;
+  margin-top: 8px;
+  padding: 18px;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+
+.role-permissions-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.role-permissions-heading h3 {
+  margin: 0 0 5px;
+  color: var(--color-text-primary);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.role-permissions-heading p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.role-permission-count {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.role-permissions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.role-permission-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 65px;
+  padding: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.role-permission-card:hover,
+.role-permission-card:has(input:checked) {
+  border-color: var(--color-primary);
+}
+
+.role-permission-card:has(input:checked) {
+  background: var(--color-bg-secondary);
+}
+
+.role-permission-card input {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.role-permission-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.role-permission-content strong {
+  color: var(--color-text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.role-permission-content small {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 650px) {
+  .role-top-row {
+    align-items: flex-start;
+  }
+
+  .users-page .role-create-modal {
+    padding: 18px;
+  }
+
+  .role-permissions-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .role-permissions-heading {
+    align-items: flex-start;
+  }
+
+  .role-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .users-page .role-create-modal .role-modal-actions button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .role-top-row {
+    flex-direction: column;
+  }
+
+  .role-toolbar {
+    width: 100%;
+  }
+
+  .role-toolbar button {
+    width: 100%;
+  }
+
+  .role-modal-overlay {
+    padding: 12px;
+  }
+
+  .role-permissions-list {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,861 @@
+
+/* =========================================
+   USER MANAGEMENT PAGE
+========================================= */
+
+.users-page {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  padding: 0;
+  box-sizing: border-box;
+  background: transparent;
+  color: var(--color-text-primary);
+}
+
+.users-container {
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/*PAGE HEADER */
+
+
+.users-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.users-header-actions button {
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.users-header-actions button:first-child {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.users-header-actions button:first-child:hover {
+  background: var(--color-primary-hover);
+}
+
+.users-header-actions button:last-child:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
+/* =========================================
+   TOP ROW
+========================================= */
+
+.users-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+.users-summary {
+  display: flex;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.users-top-row .users-summary {
+  margin-bottom: 0;
+}
+
+.users-summary > div {
+  width: 240px;
+  padding: 22px 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  box-sizing: border-box;
+}
+
+.users-summary span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.users-summary h2 {
+  margin: 10px 0 0;
+  color: var(--color-text-primary);
+  font-size: 30px;
+  font-weight: 700;
+}
+
+/* =========================================
+   CREATE USER BUTTON
+========================================= */
+
+.users-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.users-top-row .users-toolbar {
+  margin-bottom: 0;
+  align-self: stretch;
+}
+
+.create-user-toggle {
+  min-height: 40px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.create-user-toggle:hover {
+  background: var(--color-primary-hover);
+}
+
+/* =========================================
+   CREATE USER FORM
+========================================= */
+
+.create-user-card {
+  margin-bottom: 28px;
+  padding: 28px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  box-sizing: border-box;
+}
+
+.create-user-card h2 {
+  margin: 0 0 24px;
+  color: var(--color-text-primary);
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.create-user-card form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 22px;
+}
+
+.create-user-card label {
+  align-self:flex-start;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.create-user-card input,
+.create-user-card select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 13px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  outline: none;
+  transition: var(--transition-fast);
+}
+
+.create-user-card input:focus,
+.create-user-card select:focus {
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.create-user-card input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.create-user-card select option,
+.users-table select option {
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.create-user-card small {
+  grid-column: 1 / -1;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.create-user-card form button {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-height: 43px;
+  margin-top: 12px;
+  padding: 11px 24px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.create-user-card form button:hover {
+  background: var(--color-primary-hover);
+  box-shadow: var(--shadow-glow);
+}
+
+.create-user-card form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* =========================================
+   ERROR AND SUCCESS MESSAGES
+========================================= */
+
+.users-page .error-message,
+.users-page .success-message {
+  padding: 12px 15px;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.users-page .error-message {
+  background: rgba(239, 68, 68, 0.10);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  color: #f87171;
+}
+
+.users-page .success-message {
+  background: rgba(34, 197, 94, 0.10);
+  border: 1px solid rgba(34, 197, 94, 0.25);
+  color: #4ade80;
+}
+
+/* =========================================
+   USER TABLE
+========================================= */
+
+.users-table-wrapper {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: visible;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  box-sizing: border-box;
+}
+
+.users-table {
+  width: 100%;
+  min-width: 1100px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin: 0;
+  text-align: left;
+}
+
+.users-table th,
+.users-table td {
+  padding: 15px 12px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+
+.users-table th {
+  padding-top: 17px;
+  padding-bottom: 17px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.users-table td {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.users-table tbody tr {
+  transition: var(--transition-fast);
+}
+
+.users-table tbody tr:hover {
+  background: var(--color-surface-hover);
+}
+
+.users-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Column widths */
+/* Column widths */
+
+.users-table th:nth-child(1),
+.users-table td:nth-child(1) {
+  width: 5% !important;
+}
+
+.users-table th:nth-child(2),
+.users-table td:nth-child(2) {
+  width: 15% !important;
+}
+
+.users-table th:nth-child(3),
+.users-table td:nth-child(3) {
+  width: 21% !important;
+}
+
+.users-table th:nth-child(4),
+.users-table td:nth-child(4) {
+  width: 14% !important;
+}
+
+.users-table th:nth-child(5),
+.users-table td:nth-child(5) {
+  width: 17% !important;
+}
+
+.users-table th:nth-child(6),
+.users-table td:nth-child(6) {
+  width: 10% !important;
+}
+
+.users-table th:nth-child(7),
+.users-table td:nth-child(7) {
+  width: 18% !important;
+}
+
+/* Full Name */
+
+.users-table .user-name {
+  color: var(--color-text-primary);
+  font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+
+/* Email Address */
+
+.users-table td:nth-child(3) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.6;
+}
+
+/* =========================================
+   TABLE DROPDOWNS
+========================================= */
+
+.users-table select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.users-table select:focus {
+  border-color: var(--color-border-focus);
+}
+
+.users-table select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   STATUS BADGES
+========================================= */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 65px;
+  min-height: 29px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  box-sizing: border-box;
+}
+
+.status-active {
+  background: rgba(34, 197, 94, 0.13);
+  color: #4ade80;
+}
+
+.status-inactive {
+  background: rgba(239, 68, 68, 0.13);
+  color: #f87171;
+}
+
+/* =========================================
+   TABLE ACTION BUTTONS
+========================================= */
+
+.users-table td:nth-child(7) {
+  white-space: nowrap;
+}
+
+.users-table td button {
+  min-height: 36px;
+  margin: 3px 6px 3px 0;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface-hover);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.users-table td button:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-light);
+}
+
+/* Delete button */
+
+.users-table td:last-child button:last-of-type {
+  border-color: rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.08);
+  color: #f87171;
+}
+
+.users-table td:last-child button:last-of-type:hover {
+  border-color: #dc2626;
+  background: rgba(239, 68, 68, 0.18);
+}
+
+.users-table td button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   DELETE CONFIRMATION MODAL
+========================================= */
+
+.delete-confirmation-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.70);
+  backdrop-filter: blur(4px);
+  box-sizing: border-box;
+}
+
+.delete-confirmation-card {
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 30px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text-primary);
+  box-sizing: border-box;
+}
+
+.delete-confirmation-card h2 {
+  margin: 0 0 18px;
+  color: #f87171;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.delete-confirmation-card p {
+  margin: 12px 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.delete-confirmation-card strong {
+  color: var(--color-text-primary);
+}
+
+.delete-confirmation-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 26px;
+  flex-wrap: wrap;
+}
+
+.delete-confirmation-actions button {
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-hover);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.delete-confirmation-actions button:first-child:hover {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+}
+
+.delete-confirmation-actions button:last-child {
+  border-color: #dc2626;
+  background: #dc2626;
+  color: white;
+}
+
+.delete-confirmation-actions button:last-child:hover {
+  background: #b91c1c;
+}
+
+.delete-confirmation-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 900px) {
+  .users-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .users-summary > div {
+    width: 100%;
+    max-width: 260px;
+  }
+}
+
+@media (max-width: 650px) {
+  .users-header h1 {
+    font-size: 24px;
+  }
+
+  .users-header-actions {
+    width: 100%;
+  }
+
+  .users-header-actions button {
+    flex: 1;
+  }
+
+  .users-summary > div {
+    max-width: none;
+  }
+
+  .users-top-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .create-user-card {
+    padding: 21px 17px;
+  }
+
+  .create-user-card form {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .create-user-card form button {
+    grid-column: 1;
+    width: 100%;
+  }
+
+  .create-user-card small {
+    grid-column: 1;
+  }
+
+  .delete-confirmation-card {
+    padding: 22px 18px;
+  }
+
+  .delete-confirmation-actions {
+    flex-direction: column-reverse;
+  }
+
+  .delete-confirmation-actions button {
+    width: 100%;
+  }
+}
+
+
+/* =========================================
+   PASSWORD INPUT
+========================================= */
+
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  min-width: 0;
+  margin: 0 !important;
+  padding-right: 44px !important;
+  box-sizing: border-box;
+}
+
+/* Center password visibility button */
+
+.create-user-card form .password-input-wrapper .password-toggle-btn {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  height: 24px;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  grid-column: auto;
+  justify-self: auto;
+
+  border: none !important;
+  border-radius: 4px;
+  background: transparent !important;
+  box-shadow: none !important;
+
+  color: var(--color-text-muted);
+  cursor: pointer;
+  z-index: 2;
+}
+
+.password-toggle-btn:hover {
+  color: var(--color-primary);
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.password-toggle-btn svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+/* =========================================
+   BROWSER AUTOFILL FIX
+========================================= */
+
+.create-user-modal input:-webkit-autofill,
+.create-user-modal input:-webkit-autofill:hover,
+.create-user-modal input:-webkit-autofill:focus,
+.create-user-modal input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--color-text-primary) !important;
+  caret-color: var(--color-text-primary);
+
+  -webkit-box-shadow: 0 0 0 1000px var(--color-bg-secondary) inset !important;
+  box-shadow: 0 0 0 1000px var(--color-bg-secondary) inset !important;
+
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* =========================================
+   CREATE USER POPUP MODAL
+========================================= */
+
+.create-user-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 24px;
+  box-sizing: border-box;
+
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+}
+
+.create-user-modal {
+  width: 100%;
+  max-width: 760px;
+  max-height: 90vh;
+
+  margin: 0;
+  padding: 28px;
+
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.create-user-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+
+  margin-bottom: 20px;
+}
+
+.create-user-modal-header h2 {
+  margin: 0;
+}
+
+.create-user-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 38px;
+  height: 38px;
+
+  margin: 0;
+  padding: 0;
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.create-user-modal-close:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+/* Modal action buttons */
+
+.create-user-card form .create-user-modal-actions {
+  grid-column: 1 / -1;
+
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+
+  margin-top: 12px;
+}
+
+.create-user-card form .create-user-modal-actions button {
+  grid-column: auto;
+  justify-self: auto;
+
+  min-height: 42px;
+  margin: 0;
+  padding: 10px 20px;
+}
+
+.create-user-card form .create-user-modal-actions .create-user-cancel-btn {
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+}
+
+.create-user-card form .create-user-modal-actions .create-user-cancel-btn:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+/* =========================================
+   MODAL RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 650px) {
+  .create-user-modal-overlay {
+    padding: 12px;
+  }
+
+  .create-user-modal {
+    max-height: 94vh;
+    padding: 20px;
+  }
+
+  .create-user-card form .create-user-modal-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .create-user-card form .create-user-modal-actions button {
+    width: 100%;
+  }
+}

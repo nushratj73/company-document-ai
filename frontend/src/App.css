@@ -1,0 +1,572 @@
+
+#root {
+  min-height: 100vh;
+  
+}
+
+.error-message {
+  color: #dc2626;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.success-message {
+  color: #15803d;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.form-group input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+
+/* User Management Page */
+
+.users-page {
+  min-height: 100vh;
+}
+
+.users-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.users-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.users-header h1 {
+  margin: 0 0 8px;
+  color: #1e293b;
+  font-size: 30px;
+}
+
+.users-header p {
+  margin: 0;
+  color: #64748b;
+}
+
+.users-header button {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #334155;
+  color: white;
+  cursor: pointer;
+}
+
+.users-header button:hover {
+  background: #1e293b;
+}
+
+.users-summary {
+  display: flex;
+}
+
+.users-summary > div {
+  min-width: 190px;
+  border: 1px solid #e2e8f0;
+  background: white;
+}
+
+.users-summary span {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.users-summary h2 {
+  margin: 8px 0 0;
+  color: #1e293b;
+  font-size: 30px;
+}
+
+.users-table-wrapper {
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  background: white;
+}
+
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.users-table th,
+.users-table td {
+  border-bottom: 1px solid #edf0f5;
+  white-space: nowrap;
+}
+
+.users-table th {
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 600;
+}
+
+.users-table td {
+  color: #475569;
+  font-size: 14px;
+}
+
+.users-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.users-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.users-table .user-name {
+  color: #1e293b;
+  font-weight: 600;
+}
+
+@media (max-width: 650px) {
+  .users-page {
+    padding: 24px 12px;
+  }
+
+  .users-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .users-header h1 {
+    font-size: 25px;
+  }
+}
+
+/* Create User Form */
+
+.users-header-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.create-user-card {
+  border: 1px solid #e2e8f0;
+  background: white;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.create-user-card h2 {
+  margin: 0 0 20px;
+  color: #1e293b;
+  font-size: 21px;
+}
+
+.create-user-card form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 20px;
+}
+
+.create-user-card label {
+  align-self: end;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.create-user-card input,
+.create-user-card select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: white;
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.create-user-card input:focus,
+.create-user-card select:focus {
+  outline: 2px solid #bfdbfe;
+  border-color: #3b82f6;
+}
+
+.create-user-card form button {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 10px;
+  padding: 11px 22px;
+  border: none;
+  border-radius: 7px;
+  background: #2563eb;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.create-user-card form button:hover {
+  background: #1d4ed8;
+}
+
+.create-user-card form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .create-user-card form {
+    grid-template-columns: 1fr;
+  }
+
+  .create-user-card form button {
+    grid-column: 1;
+  }
+}
+
+/* Spacing between department action buttons */
+.users-table td button:last-child {
+  margin-right: 0;
+}
+
+/* Role Management - Permissions Panel */
+
+.permissions-section {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.permissions-section h3 {
+  margin: 0 0 6px;
+  color: #1e293b;
+  font-size: 17px;
+}
+
+.permissions-section > p {
+  margin: 0 0 16px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.permissions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.permission-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.permission-option:hover {
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+
+.permission-option input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+.permission-option span {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+@media (max-width: 650px) {
+  .permissions-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* User deletion confirmation dialog */
+.delete-confirmation-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 9999;
+}
+
+.delete-confirmation-card {
+  width: 100%;
+  max-width: 480px;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 28px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  color: #1e293b;
+}
+
+.delete-confirmation-card h2 {
+  margin: 0 0 16px;
+  font-size: 22px;
+  color: #b91c1c;
+}
+
+.delete-confirmation-card p {
+  margin: 10px 0;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.delete-confirmation-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 26px;
+  flex-wrap: wrap;
+}
+
+.delete-confirmation-actions button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.delete-confirmation-actions button:first-child {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.delete-confirmation-actions button:last-child {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.delete-confirmation-actions button:last-child:hover {
+  background: #b91c1c;
+}
+
+.delete-confirmation-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .delete-confirmation-card {
+    padding: 20px;
+  }
+
+  .delete-confirmation-actions {
+    flex-direction: column-reverse;
+  }
+
+  .delete-confirmation-actions button {
+    width: 100%;
+  }
+}
+
+
+/* =====================================
+   USER MANAGEMENT - DESIGN IMPROVEMENTS
+===================================== */
+
+.users-page {
+  padding: 40px 28px;
+  background: #f1f5f9;
+}
+
+.users-container {
+  max-width: 1280px;
+}
+
+.users-header {
+  margin-bottom: 32px;
+}
+
+.users-header h1 {
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.users-summary {
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.users-summary > div {
+  flex: 1;
+  max-width: 260px;
+  padding: 22px 26px;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+}
+
+.create-user-card {
+  margin-bottom: 28px;
+  padding: 30px;
+  border-radius: 14px;
+}
+
+.users-table-wrapper {
+  border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.users-table th,
+.users-table td {
+  padding: 17px 20px;
+  vertical-align: middle;
+}
+
+.users-table th {
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.users-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+/* Consistent action button styling */
+.users-table td button {
+  margin: 3px 6px 3px 0;
+  padding: 8px 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.users-table td button:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+/* Delete button */
+.users-table td button:last-child {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.users-table td button:last-child:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.users-table td button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Header and form buttons */
+.users-header-actions {
+  gap: 12px;
+}
+
+.users-header-actions button,
+.create-user-card form button {
+  min-height: 40px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+/* Improved deletion dialog */
+.delete-confirmation-overlay {
+  background: rgba(15, 23, 42, 0.70);
+  backdrop-filter: blur(3px);
+}
+
+.delete-confirmation-card {
+  max-width: 500px;
+  padding: 32px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+}
+
+.delete-confirmation-card h2 {
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.delete-confirmation-actions {
+  gap: 12px;
+}
+
+.delete-confirmation-actions button {
+  min-height: 42px;
+  padding: 11px 20px;
+  transition: background 0.2s ease;
+}
+
+/* Responsive layout */
+@media (max-width: 768px) {
+  .users-page {
+    padding: 24px 14px;
+  }
+
+  .users-summary {
+    flex-wrap: wrap;
+  }
+
+  .users-summary > div {
+    min-width: 140px;
+  }
+
+  .users-table th,
+  .users-table td {
+    padding: 12px 14px;
+  }
+
+  .create-user-card {
+    padding: 20px;
+  }
+}
+ 

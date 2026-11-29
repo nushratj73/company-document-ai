@@ -1,0 +1,380 @@
+
+/* =====================================
+   VERSION HISTORY PAGE
+===================================== */
+
+.version-history-page {
+  width: 100%;
+  min-height: 100%;
+  padding: 28px;
+  color: #e2e8f0;
+}
+
+/* PAGE HEADING */
+
+.version-history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.version-history-heading h2 {
+  margin: 0 0 7px;
+  color: #f1f5f9;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.version-history-heading p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.back-dashboard-button {
+  padding: 10px 16px;
+  background: #263449;
+  border: 1px solid #3b4b63;
+  border-radius: 8px;
+  color: #dbeafe;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.back-dashboard-button:hover {
+  background: #344761;
+}
+
+/* DOCUMENT INFORMATION */
+
+.version-document-info {
+  padding: 24px;
+  margin-bottom: 28px;
+  background: #172235;
+  border: 1px solid #334155;
+  border-radius: 14px;
+}
+
+.version-document-title {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 24px;
+}
+
+.version-document-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #263c5b;
+  border-radius: 11px;
+  color: #93c5fd;
+  font-size: 25px;
+}
+
+.version-document-title h3 {
+  margin: 0 0 6px;
+  color: #f1f5f9;
+  font-size: 18px;
+}
+
+.version-document-title p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* SUMMARY CARDS */
+
+.version-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.version-summary-card {
+  padding: 17px;
+  background: #202e43;
+  border: 1px solid #34445c;
+  border-radius: 10px;
+}
+
+.version-summary-card span {
+  display: block;
+  margin-bottom: 10px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.version-summary-card strong {
+  color: #f1f5f9;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+/* VERSION HISTORY SECTION */
+
+.version-history-section {
+  margin-bottom: 30px;
+}
+
+.version-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.version-section-heading h3 {
+  margin: 0 0 6px;
+  color: #f1f5f9;
+  font-size: 18px;
+}
+
+.version-section-heading p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.version-section-heading > span {
+  color: #93c5fd;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* VERSION CARDS */
+
+.version-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.version-history-card {
+  padding: 22px;
+  background: #172235;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  transition: border-color 0.2s ease;
+}
+
+.version-history-card:hover {
+  border-color: #64748b;
+}
+
+.version-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.version-card-header h4 {
+  margin: 0 0 7px;
+  color: #f1f5f9;
+  font-size: 16px;
+}
+
+.version-card-header p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.current-version-badge {
+  padding: 6px 11px;
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.25);
+  border-radius: 20px;
+  color: #4ade80;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* VERSION DETAILS */
+
+.version-information-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  padding-top: 18px;
+  border-top: 1px solid #334155;
+}
+
+.version-information-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.version-information-item span {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.version-information-item strong {
+  color: #e2e8f0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.version-information-item small {
+  color: #94a3b8;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.version-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #334155;
+}
+
+/* Restore Version Button */
+.restore-version-button {
+  padding: 9px 15px;
+  background: #263c5b;
+  border: 1px solid #3b82f6;
+  border-radius: 8px;
+  color: #bfdbfe;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.restore-version-button:hover {
+  background: #31517b;
+}
+
+.restore-version-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Preview Version Button */
+.preview-version-button {
+  padding: 9px 15px;
+  background: transparent;
+  border: 1px solid #64748b;
+  border-radius: 8px;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.preview-version-button:hover {
+  background: #334155;
+}
+
+/* LOADING AND ERROR */
+
+.version-page-loading,
+.version-page-error {
+  padding: 25px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.version-page-loading {
+  color: #93c5fd;
+  background: #172235;
+}
+
+.version-page-error {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1000px) {
+  .version-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .version-information-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .version-history-page {
+    padding: 18px;
+  }
+
+  .version-history-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .version-document-info {
+    padding: 17px;
+  }
+
+  .version-summary-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+
+  .version-summary-card {
+    padding: 13px;
+  }
+
+  .version-summary-card strong {
+    font-size: 17px;
+  }
+
+  .version-history-card {
+    padding: 16px;
+  }
+
+  .version-information-grid {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+
+  .version-card-header {
+    flex-direction: column;
+  }
+}
+/* Document Visibility Badge */
+.document-visibility-badge {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.visibility-public {
+  background: rgba(34, 197, 94, 0.12);
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.25);
+}
+
+.visibility-private {
+  background: rgba(59, 130, 246, 0.12);
+  color: #60a5fa;
+  border: 1px solid rgba(59, 130, 246, 0.25);
+}
