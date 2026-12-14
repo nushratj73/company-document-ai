@@ -11,6 +11,7 @@ import DepartmentManagement from "./pages/DepartmentManagement";
 import RoleManagement from "./pages/RoleManagement";
 import DocumentUpload from "./pages/DocumentUpload";
 import VersionHistory from "./pages/VersionHistory";
+import AIProviderSettings from "./pages/AIProviderSettings";
 
 function App() {
   return (
@@ -27,6 +28,7 @@ function App() {
         <Route path="/roles" element={<RoleManagement />} />
         <Route path="/dashboard/documents/upload" element={<DocumentUpload />} />
         <Route path="/documents/:documentId/versions" element={<VersionHistory />}/>
+        <Route path="/ai-settings" element={<AIProviderSettings />} />
       
          
       </Routes>

@@ -7,6 +7,8 @@ from routers.users import router as users_router
 from routers.department import router as department_router
 from routers.role import router as role_router
 from routers.documents import router as documents_router
+from routers.ai_assistant import router as ai_assistant_router
+from routers.chat_history import router as chat_history_router
 
 app = FastAPI(
     title="Company Document AI",
@@ -18,7 +20,6 @@ app.add_middleware(
     CORSMiddleware,
    allow_origins=[
     "http://localhost:5173",
-    "http://localhost:5174",
 ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -32,6 +33,8 @@ app.include_router(users_router)
 app.include_router(department_router)
 app.include_router(role_router)
 app.include_router(documents_router)
+app.include_router(ai_assistant_router)
+app.include_router(chat_history_router)
 
 @app.get("/")
 def root():

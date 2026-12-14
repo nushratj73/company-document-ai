@@ -13,6 +13,7 @@ class DocumentResponse(BaseModel):
     uploaded_by: int
     created_at: datetime
     current_version: int
+    extraction_status: str
 
     model_config = ConfigDict(from_attributes=True)
 

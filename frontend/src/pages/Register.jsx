@@ -130,9 +130,12 @@ function Register() {
               </div>
           </div>
 
+          <div className="register-form button">
           <button type="submit" disabled={loading}>
             {loading ? "Creating account..." : "Create account"}
           </button>
+
+          </div>
 
         </form>
 

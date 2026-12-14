@@ -5,6 +5,7 @@ import API_BASE_URL from "../services/api";
 import AppLayout from "../components/AppLayout";
 import "./Dashboard.css";
 import DocumentPreviewModal from "../components/DocumentPreviewModal";
+import AIAssistant from "./ai-assistant/AIAssistant";
 
 function formatFileSize(bytes) {
   if (!bytes) return "0 KB";
@@ -30,10 +31,18 @@ function Dashboard() {
   const [departments, setDepartments] = useState([]);
 
   const [error, setError] = useState("");
+
   const [searchError, setSearchError] = useState("");
 
-  const [loadingDocuments, setLoadingDocuments] = useState(true);
-  const [searchLoading, setSearchLoading] = useState(false);
+const [loadingDocuments, setLoadingDocuments] = useState(true);
+const [searchLoading, setSearchLoading] = useState(false);
+const [isSearchActive, setIsSearchActive] = useState(false);
+
+// Load More pagination states
+const [hasMore, setHasMore] = useState(false);
+const [searchOffset, setSearchOffset] = useState(0);
+const [loadingMore, setLoadingMore] = useState(false);
+
   const [downloadingId, setDownloadingId] = useState(null);
   const [downloadError, setDownloadError] = useState("");
 
@@ -55,8 +64,20 @@ function Dashboard() {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [activeFilter, setActiveFilter] = useState("All");
+
   const [question, setQuestion] = useState("");
-  const [openMenuId, setOpenMenuId] = useState(null);
+const [isAssistantOpen, setIsAssistantOpen] = useState(false);
+const [chatMessages, setChatMessages] = useState([]);
+
+// AI Assistant Chat History states
+const [isChatHistoryOpen, setIsChatHistoryOpen] = useState(true);
+const [isRecentChatsOpen, setIsRecentChatsOpen] = useState(true);
+const [visibleHistoryCount, setVisibleHistoryCount] = useState(15);
+
+// Selected conversation
+const [activeChatId, setActiveChatId] = useState(null);
+
+const [openMenuId, setOpenMenuId] = useState(null);
 
   const navigate = useNavigate();
 
@@ -160,6 +181,61 @@ useEffect(() => {
 
     loadDashboard();
   }, [navigate, token]);
+// Automatically refresh document processing status
+async function refreshDocumentStatuses(signal) {
+  if (!token) return;
+
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/documents/`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+         signal: signal,
+      }
+    );
+
+    if (!response.ok) {
+      return;
+    }
+
+    const data = await response.json();
+
+    setDocuments(data);
+
+  } catch (err) {
+    console.warn(
+      "Could not refresh document processing status.",
+      err
+    );
+  }
+}
+// Automatically check pending document processing
+
+
+useEffect(() => {
+  // Stop background refresh while search is active
+  if (!token || isSearchActive) {
+    return;
+  }
+
+  // Create controller to cancel ongoing refresh requests
+  const controller = new AbortController();
+
+  const intervalId = setInterval(() => {
+    refreshDocumentStatuses(controller.signal);
+  }, 5000);
+
+  return () => {
+    clearInterval(intervalId);
+
+    // Cancel any ongoing background request
+    controller.abort();
+  };
+}, [token, isSearchActive]);
+
+
 
   // Get department name
   function getDepartmentName(departmentId) {
@@ -172,58 +248,28 @@ useEffect(() => {
       : `Department ${departmentId}`;
   }
 
-  // Search API integration
-  async function handleSearch(event) {
-    event.preventDefault();
 
-    const query = searchTerm.trim();
+// Search API integration
+async function handleSearch(event) {
+  event.preventDefault();
 
-    setSearchError("");
+  const query = searchTerm.trim();
+  setIsSearchActive(Boolean(query));
 
-    // Empty search restores all authorized documents
-    if (!query) {
+  setSearchError("");
 
-      // Reload all authorized documents
-      try {
-        setSearchLoading(true);
+  // Reset pagination for a new search
+  setSearchOffset(0);
+  setHasMore(false);
 
-        const response = await fetch(
-          `${API_BASE_URL}/documents/`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
-        if (!response.ok) {
-          const data = await response.json();
-          throw new Error(
-            data.detail || "Could not load documents."
-          );
-        }
-
-        const data = await response.json();
-        setDocuments(data);
-
-      } catch (err) {
-        setSearchError(
-          err.message || "Could not load documents."
-        );
-
-      } finally {
-        setSearchLoading(false);
-      }
-
-      return;
-    }
-
+  // Empty search: reload all authorized documents
+  if (!query) {
+    setIsSearchActive(false);
     try {
       setSearchLoading(true);
 
-      // Call actual FastAPI Search API
       const response = await fetch(
-        `${API_BASE_URL}/documents/search?q=${encodeURIComponent(query)}`,
+        `${API_BASE_URL}/documents/`,
         {
           method: "GET",
           headers: {
@@ -236,23 +282,113 @@ useEffect(() => {
 
       if (!response.ok) {
         throw new Error(
-          data.detail || "Document search failed."
+          data.detail || "Could not load documents."
         );
       }
 
-      // Display matching authorized documents
       setDocuments(data);
 
     } catch (err) {
       setSearchError(
-        err.message || "Could not search documents."
+        err.message || "Could not load documents."
       );
 
     } finally {
       setSearchLoading(false);
     }
+
+    return;
   }
 
+  // Keyword search: load first 20 matching documents
+  try {
+    setSearchLoading(true);
+
+    const response = await fetch(
+      `${API_BASE_URL}/documents/search?q=${encodeURIComponent(query)}&page_size=20&offset=0`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.detail || "Document search failed."
+      );
+    }
+
+    // Backend returns { items, has_more }
+    setDocuments(data.items || []);
+    setHasMore(data.has_more || false);
+    setSearchOffset((data.items || []).length);
+
+  } catch (err) {
+    setSearchError(
+      err.message || "Could not search documents."
+    );
+
+  } finally {
+    setSearchLoading(false);
+  }
+}
+
+
+// Load the next batch of search results
+async function handleLoadMore() {
+  const query = searchTerm.trim();
+
+  if (!query || !hasMore || loadingMore) {
+    return;
+  }
+
+  try {
+    setLoadingMore(true);
+    setSearchError("");
+
+    const response = await fetch(
+      `${API_BASE_URL}/documents/search?q=${encodeURIComponent(query)}&page_size=20&offset=${searchOffset}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.detail || "Could not load more documents."
+      );
+    }
+
+    // Append new documents without removing previous results
+    setDocuments((previousDocuments) => [
+      ...previousDocuments,
+      ...data.items,
+    ]);
+
+    // Update pagination information
+    setHasMore(data.has_more);
+    setSearchOffset((previousOffset) =>
+      previousOffset + data.items.length
+    );
+
+  } catch (err) {
+    setSearchError(
+      err.message || "Could not load more documents."
+    );
+
+  } finally {
+    setLoadingMore(false);
+  }
+}
 
 // Download an authorized document
 async function handleDownload(doc) {
@@ -505,7 +641,7 @@ async function handleDeleteDocument() {
     setDeletingId(null);
   }
 }
-   
+
 
 // Upload a new document version
 async function handleUploadNewVersion(event) {
@@ -608,17 +744,32 @@ useEffect(() => {
 }, [toast]);
 
   // AI Assistant placeholder
-  function handleAskQuestion(event) {
-    event.preventDefault();
 
-    if (!question.trim()) return;
+function handleAskQuestion(event) {
+  event.preventDefault();
 
-    alert(
-      "AI Assistant API is not connected yet. We will implement it in a later step."
-    );
+  const trimmedQuestion = question.trim();
 
-    setQuestion("");
-  }
+  if (!trimmedQuestion) return;
+
+  setChatMessages((previousMessages) => [
+    ...previousMessages,
+    {
+      id: Date.now(),
+      role: "user",
+      content: trimmedQuestion,
+    },
+    {
+      id: Date.now() + 1,
+      role: "assistant",
+      content:
+        "Your question has been received. AI document answering is not connected yet. Please try again after the AI service is enabled.",
+    },
+  ]);
+
+  setQuestion("");
+}
+
 
   if (error) {
     return (
@@ -676,7 +827,24 @@ const filteredDocuments = documents.filter((doc) => {
   );
 });
   return (
-    <AppLayout user={user}>
+    <AppLayout
+    user={user}
+    isAIAssistantOpen={isAssistantOpen}
+    assistantSidebar={
+      isAssistantOpen ? (
+        <aside className="chat-history-sidebar">
+          {/* Chat History sidebar will be added here */}
+        </aside>
+      ) : null
+    }
+   assistantContent={
+  isAssistantOpen ? (
+    <AIAssistant
+      onClose={() => setIsAssistantOpen(false)}
+    />
+  ) : null
+}
+  >
 
       {toast && (
   <div className={`toast-notification toast-${toast.type}`}>
@@ -691,7 +859,7 @@ const filteredDocuments = documents.filter((doc) => {
     </button>
   </div>
 )}
-    
+
 <>
   {/* DOCUMENT SEARCH SECTION */}
   <section className="document-search-section">
@@ -772,12 +940,12 @@ const filteredDocuments = documents.filter((doc) => {
         </div>
 
       ) : filteredDocuments.length > 0 ? (
-
+        <>
         <div className="document-grid">
           {filteredDocuments.map((doc) => (
             <article className="document-card" key={doc.id}>
 
-              
+
 <div className="document-card-top">
 
   <div className="document-icon">▤</div>
@@ -801,7 +969,7 @@ const filteredDocuments = documents.filter((doc) => {
 
               <p>{doc.original_filename}</p>
 
-             
+
 <div className="document-card-footer">
 
   <span>
@@ -916,6 +1084,22 @@ const filteredDocuments = documents.filter((doc) => {
             </article>
           ))}
         </div>
+
+        {/* LOAD MORE BUTTON */}
+        {hasMore && searchTerm.trim() && (
+          <div className="load-more-container">
+            <button
+              type="button"
+              className="load-more-button"
+              onClick={handleLoadMore}
+              disabled={loadingMore}
+            >
+              {loadingMore ? "Loading more..." : "Load More"}
+            </button>
+          </div>
+        )}
+
+         </>
 
       ) : (
 
@@ -1104,82 +1288,18 @@ const filteredDocuments = documents.filter((doc) => {
     </div>
   </div>
 )}
-      
 
-      {/* AI ASSISTANT PANEL */}
-      <aside className="ai-assistant-panel">
 
-        <div className="assistant-header">
+{/* FLOATING AI ASSISTANT BUTTON */}
 
-          <div>
-            <h2>AI Assistant</h2>
-            <span>Document question assistant</span>
-          </div>
-
-          <button title="More options">
-            •••
-          </button>
-
-        </div>
-
-        <div className="assistant-messages">
-
-          <div className="assistant-welcome">
-
-            <div className="assistant-avatar">
-              AI
-            </div>
-
-            <div className="assistant-message">
-              Hello, {user.full_name}! Welcome to Enterprise AI Search.
-
-              <br />
-              <br />
-
-              You will be able to ask questions about your authorized company documents here.
-            </div>
-
-          </div>
-
-          <div className="assistant-hint">
-
-            <strong>Try asking:</strong>
-
-            <p>What is our company leave policy?</p>
-
-            <p>Summarize the annual financial report.</p>
-
-          </div>
-
-        </div>
-
-        <form
-          className="assistant-input-area"
-          onSubmit={handleAskQuestion}
-        >
-
-          <input
-            type="text"
-            placeholder="Type your question here..."
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-          />
-
-          <button
-            type="submit"
-            disabled={!question.trim()}
-          >
-            ➤
-          </button>
-
-        </form>
-
-        <p className="assistant-disclaimer">
-          AI Assistant connection is coming in a later development step.
-        </p>
-
-            </aside>
-
+<button
+  type="button"
+  className="ai-floating-button"
+  onClick={() => setIsAssistantOpen((previous) => !previous)}
+>
+  <span className="ai-button-icon">✦</span>
+ Ask AI
+</button>
       </>
     </AppLayout>
   );

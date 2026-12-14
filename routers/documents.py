@@ -7,6 +7,7 @@ from pathlib import Path
 
 from fastapi import (
     APIRouter,
+    BackgroundTasks,
     Depends,
     File,
     Form,
@@ -15,11 +16,12 @@ from fastapi import (
     UploadFile,
     status,
 )
-from sqlalchemy import select, or_
+from sqlalchemy import select, or_, func
 from sqlalchemy.orm import Session
 
 from database import get_db
 from dependencies import require_permission
+from models import document
 from models.document import Document
 from models.user import User
 from models.department import Department
@@ -28,7 +30,10 @@ from schemas.document import ( DocumentResponse ,  DocumentVersionResponse,)
 from services.document_extraction import extract_document_text
 from fastapi.responses import FileResponse, HTMLResponse
 from models.document_version import DocumentVersion
+from models.document_chunk import DocumentChunk
 from html import escape
+from services.document_processing import process_document
+from sqlalchemy import literal_column
 import traceback
 router = APIRouter(
     prefix="/documents",
@@ -118,6 +123,7 @@ def validate_document_file(
     status_code=status.HTTP_201_CREATED,
 )
 def upload_document(
+     background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     title: str | None = Form(default=None),
     department_id: int | None = Form(default=None),
@@ -132,7 +138,7 @@ def upload_document(
 
     # Decide which department will own this document
     if user_role == "admin":
-        
+
 
         # Admin must select a target department
         if department_id is None:
@@ -272,24 +278,11 @@ def upload_document(
             if extension == ".pdf"
             else "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         )
-                # Extract document text
+
+         # Extraction will run in the background
         extracted_text = None
         extraction_status = "pending"
         extraction_error = None
-
-        try:
-            extracted_text = extract_document_text(
-                str(final_path)
-            )
-
-            if extracted_text:
-                extraction_status = "completed"
-            else:
-                extraction_status = "no_text"
-
-        except Exception as exc:
-            extraction_status = "failed"
-            extraction_error = str(exc)[:1000]
 
         # Create database record
         new_document = Document(
@@ -333,6 +326,15 @@ def upload_document(
         # Save document and version history together
         db.commit()
         db.refresh(new_document)
+        db.refresh(first_version)
+         # Schedule document processing after database commit
+        background_tasks.add_task(
+            process_document,
+            new_document.id,
+            first_version.id,
+            first_version.version_number,
+            str(final_path),
+        )
 
         return new_document
 
@@ -355,6 +357,7 @@ def upload_document(
 )
 def upload_document_version(
     document_id: int,
+    background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     current_user: User = Depends(
         require_permission("document_update")
@@ -373,7 +376,7 @@ def upload_document_version(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Document not found",
         )
-    
+
     # Identify user's role using the database
     user_role = get_user_role_name(current_user, db)
 
@@ -479,22 +482,10 @@ def upload_document_version(
             else "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         )
 
-        # Extract document text
+         # Extraction will run in the background
         extracted_text = None
         extraction_status = "pending"
         extraction_error = None
-
-        try:
-            extracted_text = extract_document_text(str(final_path))
-
-            if extracted_text:
-                extraction_status = "completed"
-            else:
-                extraction_status = "no_text"
-
-        except Exception as exc:
-            extraction_status = "failed"
-            extraction_error = str(exc)[:1000]
 
         # Calculate next version number
         next_version = document.current_version + 1
@@ -527,19 +518,31 @@ def upload_document_version(
         document.extraction_error = extraction_error
         document.current_version = next_version
 
+          # Add new version to database
         db.add(new_version)
+
+        # Save document and version history
         db.commit()
         db.refresh(new_version)
 
+         # Schedule background processing
+        background_tasks.add_task(
+            process_document,
+            document.id,
+            new_version.id,
+            new_version.version_number,
+            str(final_path),
+        )
+
         return {
-            "message": "New document version uploaded successfully",
             "id": new_version.id,
             "document_id": document.id,
-            "version_id": new_version.id,
             "version_number": new_version.version_number,
             "original_filename": new_version.original_filename,
             "file_size": new_version.file_size,
             "uploaded_by": new_version.uploaded_by,
+            "uploader_name": current_user.full_name,
+            "uploader_email": current_user.email,
             "created_at": new_version.created_at,
             "extraction_status": new_version.extraction_status,
         }
@@ -554,7 +557,6 @@ def upload_document_version(
 
     finally:
         file.file.close()
-
 
 @router.get(
     "/{document_id}/versions",
@@ -576,7 +578,7 @@ def get_document_versions(
             detail="Document not found",
         )
 
-    
+
         # Identify the user's role
     user_role = get_user_role_name(current_user, db)
 
@@ -634,6 +636,7 @@ def get_document_versions(
 def restore_document_version(
     document_id: int,
     version_id: int,
+    background_tasks: BackgroundTasks,
     current_user: User = Depends(
         require_permission("document_update")
     ),
@@ -708,6 +711,7 @@ def restore_document_version(
 
     new_path = STORAGE_DIR / new_stored_filename
 
+
     try:
         # Copy old version into a new physical file
         shutil.copy2(source_path, new_path)
@@ -726,9 +730,8 @@ def restore_document_version(
             file_size=selected_version.file_size,
             file_hash=selected_version.file_hash,
             uploaded_by=current_user.id,
-            extracted_text=selected_version.extracted_text,
-            extraction_status=selected_version.extraction_status,
-            extraction_error=selected_version.extraction_error,
+            extraction_status="pending",
+            embedding_status="pending",
         )
 
         # Update current document information
@@ -738,22 +741,41 @@ def restore_document_version(
         document.content_type = selected_version.content_type
         document.file_size = selected_version.file_size
         document.file_hash = selected_version.file_hash
-        document.extracted_text = selected_version.extracted_text
-        document.extraction_status = selected_version.extraction_status
-        document.extraction_error = selected_version.extraction_error
+        document.extracted_text = None
+        document.extraction_status = "pending"
+        document.extraction_error = None
         document.current_version = next_version
 
         db.add(restored_version)
         db.commit()
         db.refresh(restored_version)
 
-        return restored_version
-
     except Exception:
         db.rollback()
         new_path.unlink(missing_ok=True)
         raise
 
+    # Start document processing after successful commit
+    background_tasks.add_task(
+        process_document,
+        document.id,
+        restored_version.id,
+        restored_version.version_number,
+        str(new_path),
+    )
+
+    return  {
+        "id": restored_version.id,
+        "document_id": document.id,
+        "version_number": restored_version.version_number,
+        "original_filename": restored_version.original_filename,
+        "file_size": restored_version.file_size,
+        "uploaded_by": restored_version.uploaded_by,
+        "uploader_name": current_user.full_name,
+        "uploader_email": current_user.email,
+        "created_at": restored_version.created_at,
+        "extraction_status": restored_version.extraction_status,
+    }
 
 @router.get(
     "/{document_id}/preview",
@@ -1191,16 +1213,25 @@ def delete_document(
     }
 
 
-@router.get(
-    "/search",
-    response_model=list[DocumentResponse],
-)
+
+@router.get("/search" )
 def search_documents(
     q: str = Query(
         ...,
         min_length=1,
         max_length=200,
         description="Search by title, filename, or document content",
+    ),
+    page_size: int = Query(
+        default=20,
+        ge=1,
+        le=50,
+        description="Number of documents to return",
+    ),
+    offset: int = Query(
+        default=0,
+        ge=0,
+        description="Number of matching documents to skip",
     ),
     current_user: User = Depends(
         require_permission("document_read")
@@ -1224,12 +1255,59 @@ def search_documents(
         .replace("_", "\\_")
     )
 
+    # PostgreSQL search configurations
+    english_config = literal_column("'english'::regconfig")
+    simple_config = literal_column("'simple'::regconfig")
+
+    # English search: handles normal English words
+    english_query = func.plainto_tsquery(
+        english_config,
+        search_term,
+    )
+
+    english_vector = func.to_tsvector(
+        english_config,
+        func.coalesce(Document.title, "")
+        + " "
+        + func.coalesce(Document.original_filename, "")
+        + " "
+        + func.coalesce(Document.extracted_text, ""),
+    )
+
+    # Simple search: preserves acronyms like IT, HR, AI, PDF
+    simple_query = func.plainto_tsquery(
+        simple_config,
+        search_term,
+    )
+
+    simple_vector = func.to_tsvector(
+        simple_config,
+        func.coalesce(Document.title, "")
+        + " "
+        + func.coalesce(Document.original_filename, "")
+        + " "
+        + func.coalesce(Document.extracted_text, ""),
+    )
+
+    # Match using either English or Simple configuration
+    search_condition = or_(
+        english_vector.op("@@")(english_query),
+        simple_vector.op("@@")(simple_query),
+    )
+
+    # Calculate combined relevance score
+    search_rank = (
+        func.ts_rank(english_vector, english_query)
+        + func.ts_rank(simple_vector, simple_query)
+    )
+
     search_pattern = f"%{escaped_term}%"
 
     # Start building the search query
     statement = select(Document).where(
-    Document.deleted_at.is_(None)
-)
+        Document.deleted_at.is_(None)
+    )
+
     # Identify user's role
     user_role = get_user_role_name(current_user, db)
 
@@ -1237,7 +1315,6 @@ def search_documents(
     if user_role == "admin":
         # Admin can search all departments
         pass
-
     else:
         # Users can search public documents
         # and private documents from their own department
@@ -1248,30 +1325,154 @@ def search_documents(
             )
         )
 
-    # Search title, original filename, and extracted text
-    statement = statement.where(
-        or_(
-            Document.title.ilike(search_pattern, escape="\\"),
-            Document.original_filename.ilike(
-                search_pattern,
-                escape="\\",
-            ),
-            Document.extracted_text.ilike(
-                search_pattern,
-                escape="\\",
-            ),
-        )
-    )
+       # Match documents using PostgreSQL Full-Text Search
+    statement = statement.where(search_condition)
 
-    # Show newest matching documents first
+    # Show most relevant documents first
     statement = statement.order_by(
-        Document.created_at.desc()
-    ).limit(50)
+    search_rank.desc(),
+    Document.created_at.desc(),
+    Document.id.desc(),
+    )
+    # Fetch one extra document to check if more results exist
+    statement = statement.offset(offset).limit(page_size + 1)
 
     results = db.scalars(statement).all()
 
-    return results
+    # Determine whether another batch is available
+    has_more = len(results) > page_size
 
+    # Return only the requested number of documents
+    documents = results[:page_size]
+
+    return {
+        "items": documents,
+        "has_more": has_more,
+    }
+
+@router.get("/search/chunks")
+def search_document_chunks(
+    q: str = Query(
+        ...,
+        min_length=1,
+        max_length=200,
+        description="Search inside document chunks",
+    ),
+    page_size: int = Query(default=20, ge=1, le=50),
+    offset: int = Query(default=0, ge=0),
+    current_user: User = Depends(
+        require_permission("document_read")
+    ),
+    db: Session = Depends(get_db),
+):
+    search_term = q.strip()
+
+    if not search_term:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Search query cannot be empty",
+        )
+
+    # PostgreSQL English search configuration
+    english_config = literal_column("'english'::regconfig")
+    simple_config = literal_column("'simple'::regconfig")
+
+    # English search: handles normal English words
+    english_query = func.plainto_tsquery(
+        english_config,
+        search_term,
+    )
+    english_vector = func.to_tsvector(
+        english_config,
+        func.coalesce(DocumentChunk.content, ""),
+    )
+
+    # Simple search: preserves acronyms like IT, HR, AI, PDF
+    simple_query = func.plainto_tsquery(
+        simple_config,
+        search_term,
+    )
+
+    simple_vector = func.to_tsvector(
+        simple_config,
+        func.coalesce(DocumentChunk.content, ""),
+    )
+     # Match either English or Simple search
+    search_condition = or_(
+        english_vector.op("@@")(english_query),
+        simple_vector.op("@@")(simple_query),
+    )
+
+
+    # Calculate relevance score
+    search_rank = (
+        func.ts_rank(english_vector, english_query)
+        + func.ts_rank(simple_vector, simple_query)
+    )
+    # Join Chunk -> Version -> Document
+    statement = (
+        select(
+            DocumentChunk.id.label("chunk_id"),
+            Document.id.label("document_id"),
+            Document.title.label("document_title"),
+            DocumentVersion.id.label("version_id"),
+            DocumentVersion.version_number.label("version_number"),
+            DocumentChunk.chunk_index.label("chunk_index"),
+            DocumentChunk.content.label("content"),
+            search_rank.label("relevance"),
+        )
+        .join(
+            DocumentVersion,
+            DocumentChunk.document_version_id == DocumentVersion.id,
+        )
+        .join(
+            Document,
+            DocumentVersion.document_id == Document.id,
+        )
+        .where(
+            Document.deleted_at.is_(None),
+            Document.extraction_status == "completed",
+            DocumentVersion.extraction_status == "completed",
+            Document.current_version == DocumentVersion.version_number,
+            search_condition,
+        )
+    )
+
+    # Apply user permissions
+    user_role = get_user_role_name(current_user, db)
+
+    if user_role != "admin":
+        statement = statement.where(
+            or_(
+                Document.visibility == "public",
+                Document.department_id == current_user.department_id,
+            )
+        )
+
+    # Sort by relevance
+    statement = statement.order_by(
+        search_rank.desc(),
+        Document.created_at.desc(),
+        Document.id.desc(),
+        DocumentChunk.chunk_index.asc(),
+    )
+
+    # Pagination
+    statement = statement.offset(offset).limit(page_size + 1)
+
+    results = db.execute(statement).mappings().all()
+
+    has_more = len(results) > page_size
+
+    items = [
+        dict(row)
+        for row in results[:page_size]
+    ]
+
+    return {
+        "items": items,
+        "has_more": has_more,
+    }
 
 @router.get(
     "/",

@@ -94,6 +94,12 @@ class DocumentVersion(Base):
         Text,
         nullable=True
     )
+    embedding_status: Mapped[str] = mapped_column(
+        String(20),
+        default="pending",
+        server_default="pending",
+        nullable=False,
+    )
 
     __table_args__ = (
         UniqueConstraint(
